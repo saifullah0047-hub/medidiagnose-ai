@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediDiagnose AI — {% block title %}{% endblock %}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a1a2e; }
+.header { background: linear-gradient(135deg, #185FA5, #0C447C); color: white; padding: 14px 28px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.header h1 { font-size: 20px; font-weight: 600; }
+.header .subtitle { font-size: 12px; opacity: 0.8; margin-left: auto; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; }
+.nav { background: white; border-bottom: 1px solid #e2e8f0; display: flex; gap: 0; padding: 0 28px; }
+.nav a { padding: 13px 18px; font-size: 13px; font-weight: 500; color: #64748b; text-decoration: none; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+.nav a:hover { color: #185FA5; background: #f8fafc; }
+.nav a.active { color: #185FA5; border-bottom-color: #185FA5; }
+.content { padding: 24px 28px; max-width: 1100px; margin: 0 auto; }
+.card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+.card-title { font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+.card-title span { font-size: 18px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px;
+  font-size: 13px; background: white; color: #1a1a2e; font-family: inherit;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.08);
+}
+.form-group textarea { resize: vertical; min-height: 75px; }
+.btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #e2e8f0; background: white; color: #1a1a2e; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; text-decoration: none; }
+.btn:hover { background: #f8fafc; transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: #185FA5; color: white; border-color: #185FA5; }
+.btn-primary:hover { background: #0C447C; }
+.btn-danger { background: #dc2626; color: white; border-color: #dc2626; font-size: 12px; padding: 5px 10px; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-success { background: #059669; color: white; border-color: #059669; }
+.metric { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; text-align: center; }
+.metric-val { font-size: 32px; font-weight: 700; color: #185FA5; }
+.metric-label { font-size: 12px; color: #64748b; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 14px; background: #f8fafc; color: #64748b; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid #e2e8f0; }
+td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; color: #1a1a2e; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8fafc; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+.alert { padding: 11px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; border-left: 4px solid; }
+.alert-success { background: #d1fae5; color: #065f46; border-color: #10b981; }
+.alert-error { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+.alert-info { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
+.sql-code { background: #1e293b; border-radius: 8px; padding: 14px; margin: 8px 0; overflow-x: auto; }
+.sql-code code { font-family: 'Courier New', monospace; font-size: 12px; color: #7dd3fc; white-space: pre; }
+.table-wrap { overflow-x: auto; }
+.empty { text-align: center; padding: 40px; color: #94a3b8; font-size: 13px; }
+.divider { height: 1px; background: #f1f5f9; margin: 18px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:24px">🏥</span>
+  <h1>MediDiagnose AI</h1>
+  <span class="subtitle">BS CS — DBMS Project</span>
+</div>
+
+<nav class="nav">
+  <a href="/" class="{{ 'active' if request.path == '/' }}">📊 Dashboard</a>
+  <a href="/patients" class="{{ 'active' if '/patients' in request.path }}">👥 Patients</a>
+  <a href="/diagnose" class="{{ 'active' if '/diagnose' in request.path }}">🧠 AI Diagnosis</a>
+  <a href="/records" class="{{ 'active' if '/records' in request.path }}">📋 Records</a>
+  <a href="/sql" class="{{ 'active' if '/sql' in request.path }}">🗄️ SQL Queries</a>
+</nav>
+
+<div class="content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+          {{ '✅' if category == 'success' else '❌' }} {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Diagnosis Result{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:14px">
+  <a href="/records" class="btn">← Back to Records</a>
+  <a href="/diagnose" class="btn btn-primary" style="margin-left:8px">🧠 New Diagnosis</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title"><span>👤</span> Patient Info</div>
+    <table>
+      <tr><td style="color:#64748b;padding:6px 0;width:120px">Name</td><td><strong>{{ diag.full_name }}</strong></td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">Age</td><td>{{ diag.age }}</td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">Gender</td><td>{{ diag.gender }}</td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">Blood Group</td><td>{{ diag.blood_group or '—' }}</td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">History</td><td>{{ diag.med_history or 'None' }}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📋</span> Diagnosis Info</div>
+    <table>
+      <tr><td style="color:#64748b;padding:6px 0;width:120px">Record ID</td><td><span class="badge badge-blue">D-{{ '%03d' % diag.diagnosis_id }}</span></td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">Doctor</td><td>{{ diag.doctor_name or 'Not assigned' }}</td></tr>
+      <tr><td style="color:#64748b;padding:6px 0">Severity</td>
+        <td>
+          {% set sev = diag.severity or 'Moderate' %}
+          <span class="badge {{ 'badge-red' if sev in ['Severe','Critical'] else ('badge-yellow' if sev == 'Moderate' else 'badge-green') }}">
+            {{ sev }}
+          </span>
+        </td>
+      </tr>
+      <tr><td style="color:#64748b;padding:6px 0">Date</td><td>{{ diag.diagnosis_date.strftime('%d %b %Y, %I:%M %p') }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>🩺</span> Reported Symptoms</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    {% for sym in diag.symptoms_text.split(',') %}
+    <span class="badge badge-gray" style="font-size:13px;padding:5px 12px">{{ sym.strip() }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="background:#eff6ff;border-color:#bfdbfe">
+  <div class="card-title" style="color:#1e40af"><span>🤖</span> AI Diagnosis Result</div>
+  <div style="font-size:13px;color:#1e3a5f;line-height:1.9;white-space:pre-wrap">{{ diag.ai_suggestion }}</div>
+</div>
+
+{% if diag.notes %}
+<div class="card">
+  <div class="card-title"><span>📝</span> Doctor Notes</div>
+  <p style="font-size:13px;color:#64748b">{{ diag.notes }}</p>
+</div>
+{% endif %}
+
+{% endblock %}

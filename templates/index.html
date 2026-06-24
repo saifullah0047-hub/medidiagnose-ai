@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="grid-3" style="margin-bottom:20px">
+  <div class="metric">
+    <div class="metric-val">{{ total_patients }}</div>
+    <div class="metric-label">👥 Total Patients</div>
+  </div>
+  <div class="metric">
+    <div class="metric-val">{{ total_diagnoses }}</div>
+    <div class="metric-label">🧠 AI Diagnoses</div>
+  </div>
+  <div class="metric">
+    <div class="metric-val">{{ today_cases }}</div>
+    <div class="metric-label">📅 Today's Cases</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>📈</span> Recent Diagnoses</div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Patient</th><th>Symptoms</th><th>AI Suggestion</th><th>Severity</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td><strong>{{ r.full_name }}</strong></td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.symptoms_text }}</td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#185FA5">
+            {{ r.ai_suggestion[:80] }}...
+          </td>
+          <td>
+            {% set sev = r.severity or 'Moderate' %}
+            <span class="badge {{ 'badge-red' if sev in ['Severe','Critical'] else ('badge-yellow' if sev == 'Moderate' else 'badge-green') }}">
+              {{ sev }}
+            </span>
+          </td>
+          <td style="color:#64748b">{{ r.diagnosis_date.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No diagnoses yet. <a href="/diagnose" style="color:#185FA5">Run AI Diagnosis →</a></div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-title"><span>ℹ️</span> About This System</div>
+  <p style="font-size:13px;color:#64748b;line-height:1.8">
+    This is a <strong>DBMS project</strong> combining a <strong>MySQL relational database</strong> with
+    <strong>Claude AI</strong> to support doctors in diagnosing patients. The system stores patient records,
+    symptoms, diagnoses, and prescriptions in 7 normalized tables following proper database design principles
+    including primary keys, foreign keys, and referential integrity.
+  </p>
+  <div class="divider"></div>
+  <div class="grid-4" style="margin-top:4px">
+    <div style="text-align:center;font-size:13px;color:#64748b"><strong style="color:#185FA5;font-size:18px">7</strong><br>DB Tables</div>
+    <div style="text-align:center;font-size:13px;color:#64748b"><strong style="color:#185FA5;font-size:18px">FK</strong><br>Foreign Keys</div>
+    <div style="text-align:center;font-size:13px;color:#64748b"><strong style="color:#185FA5;font-size:18px">AI</strong><br>Claude API</div>
+    <div style="text-align:center;font-size:13px;color:#64748b"><strong style="color:#185FA5;font-size:18px">Flask</strong><br>Python Backend</div>
+  </div>
+</div>
+
+{% endblock %}

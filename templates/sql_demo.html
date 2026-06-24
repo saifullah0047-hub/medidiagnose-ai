@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}SQL Queries{% endblock %}
+{% block content %}
+
+<div class="alert alert-info">
+  🗄️ Yeh queries real-time MySQL database se data fetch kar rahi hain. Mam ko yeh page zaroor dikhayein!
+</div>
+
+{% for title, q in queries.items() %}
+<div class="card">
+  <div class="card-title"><span>🔍</span> {{ title }}</div>
+  <div class="sql-code"><code>{{ q.sql }}</code></div>
+
+  {% if q.result %}
+  <div style="margin-top:14px">
+    <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">
+      Result — {{ q.result|length }} rows
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {% for col in q.result[0].keys() %}
+            <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in q.result %}
+          <tr>
+            {% for val in row.values() %}
+            <td>{{ val if val is not none else '—' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty" style="padding:16px">No data — pehle patients aur diagnoses add karein.</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+  <div class="card-title"><span>📁</span> Full Database Schema</div>
+  <div class="sql-code"><code>-- 7 Tables in medical_db
+-- 1. patients        — patient records
+-- 2. doctors         — doctor profiles  
+-- 3. symptoms        — symptom master list
+-- 4. diseases        — disease master list
+-- 5. disease_symptoms — many-to-many mapping
+-- 6. diagnoses       — AI diagnosis records (main table)
+-- 7. prescriptions   — medicines per diagnosis
+
+-- Foreign Key Relationships:
+-- diagnoses.patient_id  → patients.patient_id
+-- diagnoses.doctor_id   → doctors.doctor_id
+-- disease_symptoms.disease_id → diseases.disease_id
+-- disease_symptoms.symptom_id → symptoms.symptom_id
+-- prescriptions.diagnosis_id  → diagnoses.diagnosis_id</code></div>
+</div>
+
+{% endblock %}

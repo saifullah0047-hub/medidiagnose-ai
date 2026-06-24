@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}AI Diagnosis{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-title"><span>🧠</span> AI-Powered Diagnosis</div>
+  <form method="POST" action="/diagnose/run">
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="form-group">
+        <label>Select Patient *</label>
+        <select name="patient_id" required>
+          <option value="">-- Patient select karein --</option>
+          {% for p in patients %}
+          <option value="{{ p.patient_id }}">{{ p.full_name }} (Age: {{ p.age }}, {{ p.gender }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Attending Doctor</label>
+        <select name="doctor_id">
+          <option value="">-- Doctor select karein (optional) --</option>
+          {% for d in doctors %}
+          <option value="{{ d.doctor_id }}">{{ d.full_name }} — {{ d.specialization }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Symptoms * (ek ya zyada select karein)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+        {% if symptoms %}
+          {% for s in symptoms %}
+          <label style="display:inline-flex;align-items:center;gap:6px;background:white;border:1px solid #e2e8f0;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" name="symptoms" value="{{ s.symptom_name }}" style="accent-color:#185FA5">
+            {{ s.symptom_name }}
+          </label>
+          {% endfor %}
+        {% else %}
+          <p style="color:red;">Symptoms load nahi hue!</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:18px">
+      <label>Additional Notes</label>
+      <textarea name="notes" placeholder="e.g. symptoms 3 din se hain..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="font-size:14px;padding:11px 24px">
+      🧠 Run AI Diagnosis
+    </button>
+  </form>
+</div>
+
+{% endblock %}
